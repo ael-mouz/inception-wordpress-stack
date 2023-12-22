@@ -1,0 +1,38 @@
+/*
+Theme Name: Inception Notes
+Author: ael-mouz
+Version: 1.0
+*/
+* { box-sizing: border-box; }
+body { margin: 0; background: #f9faf7; color: #102c35; font: 16px/1.55 system-ui, sans-serif; }
+a { color: inherit; text-decoration: none; }
+a:hover, a:focus-visible { text-decoration: underline; text-underline-offset: .22em; }
+.bar, main { width: min(92%, 1060px); margin: auto; }
+.bar, .brand, .cover { display: flex; align-items: center; justify-content: space-between; }
+.bar { padding: 25px 0; font-size: .92rem; font-weight: 550; }
+.brand { gap: 12px; font-size: 1.32rem; letter-spacing: -.04em; }
+.brand span { width: 20px; height: 15px; transform: skewY(-25deg); background: #0b7368; box-shadow: 4px 5px #88e5c9; }
+.cover { padding: clamp(28px, 5vw, 64px); background: #0b2531; color: #f7fffc; border-radius: 22px; gap: 24px; }
+.cover svg { width: 34%; flex: none; }
+.tag { font: bold .8rem ui-monospace, monospace; letter-spacing: .15em; color: #85f2d0; text-transform: uppercase; margin: 0; }
+h1 { text-wrap: balance; font-size: clamp(2.25rem, 5.1vw, 4.4rem); line-height: 1.03; letter-spacing: -.055em; margin: .36em 0; overflow-wrap: anywhere; }
+.by { margin: 0; color: #c7d9da; }
+.copy, .navigation { max-width: 685px; margin: 48px auto 68px; }
+.copy { font: 1.22rem/1.72 Georgia, serif; color: #253d43; overflow-wrap: anywhere; }
+.copy > p:first-child { font-size: 1.43rem; line-height: 1.52; color: #102c35; }
+.copy h2 { font: 690 1.65rem/1.25 system-ui, sans-serif; letter-spacing: -.035em; margin: 1.65em 0 .45em; }
+.copy p { margin: 0 0 1em; }
+.copy a { color: #006c60; text-decoration: underline; text-underline-offset: .15em; }
+.copy img { max-width: 100%; height: auto; }
+.copy code { font-size: .85em; }
+aside { font: 1rem/1.65 system-ui, sans-serif; border-left: 3px solid #168873; margin-top: 2em; padding: .6em 1.3em; }
+footer { border-top: 1px solid #ccdad7; }
+@media (max-width: 650px) {
+    .cover { position: relative; padding: 32px 22px; }
+    .cover svg { position: absolute; width: 68px; bottom: 12px; right: 15px; }
+    .by { margin-top: 32px; font-size: .9rem; }
+    .copy { margin: 32px auto 46px; padding: 0 6px; font-size: 1.12rem; }
+    .copy > p:first-child { font-size: 1.24rem; }
+    .bar { font-size: .82rem; padding: 20px 0; }
+    .brand { font-size: 1.12rem; }
+}

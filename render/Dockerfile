@@ -15,6 +15,7 @@ RUN cat /opt/hydra-layout.css >> /opt/adminer.css
 # The reader has no EVENT privilege. Disable event discovery in this pinned build.
 RUN grep -Fq 'dump|event|indexes' /opt/adminer.php && \
     sed -i 's/dump|event|indexes/dump|indexes/' /opt/adminer.php && php -l /opt/adminer.php
+COPY inception-notes /var/www/html/wp-content/themes/inception-notes
 COPY website /srv/website
 COPY nginx.conf /etc/nginx/demo.conf
 COPY --chmod=755 start.sh /start

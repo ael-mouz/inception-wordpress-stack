@@ -1,0 +1,8 @@
+<p>Open a post on this blog and four services get to work. Here’s how a request reaches WordPress and how the page gets back to your browser.</p>
+<h2>From the browser to PHP</h2>
+<p>Render handles HTTPS and forwards the request to NGINX. NGINX serves static files like this page’s stylesheet directly. For a post, it passes the request to PHP-FPM, which runs WordPress.</p>
+<h2>Where the words live</h2>
+<p>MariaDB stores the posts. WordPress can also keep frequently used objects in Redis, so the next request can reuse a result without repeating the same database query.</p>
+<h2>See the same post as data</h2>
+<p>Open the <a href="/wp-json/wp/v2/posts">WordPress REST API</a> and look for <code>title.rendered</code>. You’ll find the headline above, alongside the article content, without the theme or navigation.</p>
+<aside>This demo uses temporary storage. The <a href="https://github.com/ael-mouz/inception-wordpress-stack">local Docker Compose setup</a> keeps posts and uploads in named volumes.</aside>

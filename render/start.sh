@@ -30,8 +30,9 @@ if ! wpcli core is-installed; then
     wpcli core install --url="$RENDER_EXTERNAL_URL" --title="Inception | ael-mouz" \
         --admin_user="$WP_OWNER" --admin_email=demo@example.org --skip-email \
         --prompt=admin_password <<< "$admin_password" >/dev/null 2>&1
-    wpcli post update 1 --post_title="Inception on Render" \
-        --post_content="A temporary WordPress demo by ael-mouz, served by NGINX and PHP-FPM with MariaDB and Redis. Changes reset when the free instance is replaced."
+    wpcli theme activate inception-notes
+    wpcli post update 1 --post_name=inside-wordpress --post_title="Inside the WordPress stack" \
+        --post_content="$(cat wp-content/themes/inception-notes/article.html)"
     wpcli rewrite structure '/%postname%/'
     wpcli plugin activate redis-cache
     wpcli redis enable
