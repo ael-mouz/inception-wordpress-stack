@@ -104,7 +104,8 @@ def transfer():
 
 def adminer():
     client = browser()
-    page(client, "/adminer")
+    login = page(client, "/adminer")
+    assert "adminer.css" in login and "Hydra-Dark-Theme-for-Adminer" in page(client, "/adminer.css"), "Hydra theme missing"
     response = page(client, "/adminer", {
         "auth[driver]": "server", "auth[server]": "mariadb",
         "auth[username]": "wordpress", "auth[password]": password("db"),

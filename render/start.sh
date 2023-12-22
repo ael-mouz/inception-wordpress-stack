@@ -46,6 +46,16 @@ CREATE DATABASE IF NOT EXISTS showcase;
 CREATE OR REPLACE VIEW showcase.published_posts AS
     SELECT ID, post_title, post_date, post_content FROM wordpress.wp_posts
     WHERE post_status='publish' AND post_type='post' AND post_password='';
+CREATE OR REPLACE VIEW showcase.published_pages AS
+    SELECT ID, post_title, post_name, post_modified FROM wordpress.wp_posts
+    WHERE post_status='publish' AND post_type='page' AND post_password='';
+CREATE OR REPLACE VIEW showcase.categories AS
+    SELECT t.name, t.slug, COUNT(p.ID) AS published_posts
+    FROM wordpress.wp_terms t
+    JOIN wordpress.wp_term_taxonomy tax ON t.term_id=tax.term_id AND tax.taxonomy='category'
+    LEFT JOIN wordpress.wp_term_relationships rel ON tax.term_taxonomy_id=rel.term_taxonomy_id
+    LEFT JOIN showcase.published_posts p ON rel.object_id=p.ID
+    GROUP BY t.term_id, t.name, t.slug;
 CREATE USER IF NOT EXISTS 'reader'@'localhost' IDENTIFIED BY '$viewer';
 ALTER USER 'reader'@'localhost' IDENTIFIED BY '$viewer';
 GRANT SELECT ON showcase.* TO 'reader'@'localhost';

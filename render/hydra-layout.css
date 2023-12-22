@@ -1,0 +1,10 @@
+/* Keep wide SQL results inside the Hydra content pane on Adminer 6. */
+#content { box-sizing: border-box; min-width: 0; width: calc(100vw - 19em); }
+#content form:not(#jump-form) { display: block; min-width: 0; max-width: 100%; }
+#content .scrollable { max-width: 100%; overflow-x: auto; }
+#content form > fieldset:first-child { margin-top: 1em; float: none; }
+#content fieldset { max-width: 100%; box-sizing: border-box; }
+#content .scrollable table { margin-top: 1em; }
+#content .scrollable th, #content .scrollable td { padding: 8px; }
+#content .scrollable th:first-child { background-color: #302c40; }
+#content .scrollable td:first-child { background-color: inherit; }
