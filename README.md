@@ -3,7 +3,6 @@
 # Inception · WordPress infrastructure
 
 [![Stack checks](https://github.com/ael-mouz/inception-wordpress-stack/actions/workflows/check.yml/badge.svg)](https://github.com/ael-mouz/inception-wordpress-stack/actions/workflows/check.yml)
-[![Render checks](https://github.com/ael-mouz/inception-wordpress-stack/actions/workflows/demo.yml/badge.svg)](https://github.com/ael-mouz/inception-wordpress-stack/actions/workflows/demo.yml)
 
 **[Open WordPress](https://inception-ael-mouz.onrender.com/wordpress/)** · [Service directory](https://inception-ael-mouz.onrender.com/website/) · [REST API](https://inception-ael-mouz.onrender.com/wp-json/wp/v2/posts) · [Run locally](#run-locally) · [Architecture](#architecture)
 
@@ -20,7 +19,7 @@ Follow a request from NGINX to PHP-FPM, inspect the published content in MariaDB
 | [WordPress dashboard](https://inception-ael-mouz.onrender.com/wp-admin/) | Sign in with an authorized demo account. |
 | [Adminer](https://inception-ael-mouz.onrender.com/adminer) | Two sign-ins protect the read-only views for published posts, pages and categories. |
 | [Portainer gallery](https://inception-ael-mouz.onrender.com/portainer/) | View screenshots of the eight local containers. Live Docker controls stay on the local host. |
-| [Health endpoint](https://inception-ael-mouz.onrender.com/healthz) | Check whether NGINX is responding. The [scheduled check](.github/workflows/demo.yml) also reads the WordPress API. |
+| [Health endpoint](https://inception-ael-mouz.onrender.com/healthz) | Open this link to check NGINX on demand. A healthy instance returns `ready`. |
 
 <table>
 <tr><td width="50%"><a href="https://inception-ael-mouz.onrender.com/website/"><img src="docs/directory.png" alt="Service directory in the local lab"></a></td><td width="50%"><a href="https://inception-ael-mouz.onrender.com/adminer"><img src="docs/hydra.png" alt="Hydra Dark in Adminer with the three read-only showcase views"></a></td></tr>
@@ -34,7 +33,7 @@ curl -fsS 'https://inception-ael-mouz.onrender.com/wp-json/wp/v2/posts?per_page=
 > **Demo availability**
 > The [Render Blueprint](render.yaml) runs a single Free web service. Render terminates TLS and forwards traffic to [NGINX](render/nginx.conf). WordPress, MariaDB and Redis run alongside it. The filesystem is temporary. A restart, redeploy or idle spin-down can reset edits and uploads. Keep important data in the local stack.
 >
-> The monitor checks NGINX and WordPress every ten minutes from 07:03 through 22:53 UTC. Outside that window, the first request may need to wake the service. Scheduled runs can be delayed. The badge reflects the latest completed check. [Render Free limits](https://render.com/docs/free) · [Check history](https://github.com/ael-mouz/inception-wordpress-stack/actions/workflows/demo.yml)
+> Render spins down the demo after 15 minutes without incoming traffic. The next request wakes it automatically, so the first page or API response may take about a minute. This repository sends no scheduled requests to the demo. [Render Free limits](https://render.com/docs/free)
 
 ## Architecture
 
