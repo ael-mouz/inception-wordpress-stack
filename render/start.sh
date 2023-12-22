@@ -36,7 +36,21 @@ if ! wpcli core is-installed; then
     wpcli plugin activate redis-cache
     wpcli redis enable
 fi
+printf '%s:%s\n' "$WP_OWNER" "$(openssl passwd -6 -stdin <<< "$admin_password")" > /run/adminer.htpasswd
+chown root:www-data /run/adminer.htpasswd
+chmod 640 /run/adminer.htpasswd
+viewer=$(printf 'inception-preview:%s' "$admin_password" | sha256sum | cut -c1-32)
 unset admin_password
+mariadb <<SQL
+CREATE DATABASE IF NOT EXISTS showcase;
+CREATE OR REPLACE VIEW showcase.published_posts AS
+    SELECT ID, post_title, post_date, post_content FROM wordpress.wp_posts
+    WHERE post_status='publish' AND post_type='post' AND post_password='';
+CREATE USER IF NOT EXISTS 'reader'@'localhost' IDENTIFIED BY '$viewer';
+ALTER USER 'reader'@'localhost' IDENTIFIED BY '$viewer';
+GRANT SELECT ON showcase.* TO 'reader'@'localhost';
+SQL
+unset viewer
 wpcli config set DISALLOW_FILE_MODS true --raw
 chown root:www-data wp-config.php
 chmod 640 wp-config.php
