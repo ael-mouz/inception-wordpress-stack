@@ -1,7 +1,14 @@
+.DEFAULT_GOAL := up
 COMPOSE := docker compose -f srcs/docker-compose.yml
 ALL := $(COMPOSE) --profile '*'
 
-.PHONY: up init check down clean re status logs transfer management
+.PHONY: showcase verify up init check down clean re status logs transfer management
+
+showcase: init
+	$(ALL) up -d --build --wait --wait-timeout 300
+
+verify: check
+	python3 tests/integration.py
 
 up: init
 	$(COMPOSE) up -d --build --wait --wait-timeout 300

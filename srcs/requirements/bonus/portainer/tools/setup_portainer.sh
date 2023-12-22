@@ -1,4 +1,4 @@
 #!/bin/sh
 set -eu
 
-exec ./portainer --admin-password-file /run/secrets/management_password
+exec ./portainer --host unix:///var/run/docker.sock --admin-password-file /run/secrets/management_password

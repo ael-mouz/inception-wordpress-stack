@@ -9,13 +9,19 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: make up
-      - run: make check
+      - name: Build and start all eight services
+        run: make showcase
+      - name: Test logins, transfers, cache, SQL and container management
+        run: make verify
       - name: Verify persistence after container replacement
         run: |
-          docker compose -f srcs/docker-compose.yml exec -T wordpress wp --allow-root option update inception_probe retained
-          make re
-          docker compose -f srcs/docker-compose.yml exec -T wordpress wp --allow-root option get inception_probe | grep -x retained
-          make check
+          compose() { docker compose -f srcs/docker-compose.yml "$@"; }
+          compose exec -T wordpress wp --allow-root option update inception_probe retained
+          compose exec -T wordpress sh -c 'echo retained > /var/www/html/.probe'
+          make down
+          make showcase
+          compose exec -T wordpress wp --allow-root option get inception_probe | grep -x retained
+          compose exec -T wordpress grep -x retained /var/www/html/.probe
+          make verify
       - if: always()
         run: make down

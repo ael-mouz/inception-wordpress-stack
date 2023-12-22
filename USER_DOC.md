@@ -23,6 +23,8 @@ Change WordPress passwords from the dashboard profile page. The files seed new u
 
 ## Optional services
 
+Run `make showcase` to start everything. Use a client supporting TLS session reuse for passive transfers. Portainer connects to the local Docker environment on first initialization.
+
 - `make transfer` starts explicit FTPS on 127.0.0.1 port 2121. Use passive mode, username `transfer` and `ftp_password`. This grants write access to the website.
 - `make management` starts [Portainer](https://localhost:9443) with user `admin` and initial password `management_password`. It can control the entire Docker host. Only enable it on a trusted development VM.
 
