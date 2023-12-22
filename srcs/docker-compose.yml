@@ -1,143 +1,113 @@
-version: "3"
+name: inception
 
 services:
   mariadb:
-    image: mariadb
-    container_name: mariadb
-    restart: always
-    env_file: .env
-    build:
-      context: ./requirements/mariadb
-      dockerfile: Dockerfile
-    volumes:
-      - mariadb_data:/var/lib/mysql
-    networks:
-      - inception
+    build: ./requirements/mariadb
+    image: mariadb:inception
+    restart: unless-stopped
+    secrets: [db_password]
+    volumes: [database:/var/lib/mysql]
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "mariadb", "-e", "SHOW CREATE DATABASE wordpress"]
+      interval: 5s
+      retries: 20
+      timeout: 4s
 
   wordpress:
-    image: wordpress
-    container_name: wordpress
-    restart: always
+    build: ./requirements/wordpress
+    image: wordpress:inception
+    restart: unless-stopped
     env_file: .env
-    build:
-      context: ./requirements/wordpress
-      dockerfile: Dockerfile
-    volumes:
-      - html_data:/var/www/html
-    networks:
-      - inception
+    secrets: [db_password, owner_password, editor_password, redis_password]
+    volumes: [site:/var/www/html]
+    networks: [frontend, backend]
     depends_on:
-      - mariadb
-      - redis
+      mariadb:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 9000) ? 0 : 1);"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
 
   nginx:
-    image: nginx
-    container_name: nginx
-    restart: always
-    env_file: .env
-    build:
-      context: ./requirements/nginx
-      dockerfile: Dockerfile
-    ports:
-      - "443:443"
-    volumes:
-      - html_data:/var/www/html
-    networks:
-      - inception
+    build: ./requirements/nginx
+    image: nginx:inception
+    restart: unless-stopped
+    environment:
+      DOMAIN_NAME: ${DOMAIN_NAME:?Set DOMAIN_NAME}
+    ports: ["127.0.0.1:${HTTPS_PORT:-443}:443"]
+    volumes: [site:/var/www/html:ro, certificates:/etc/nginx/ssl]
+    networks: [frontend]
     depends_on:
-      - wordpress
+      wordpress:
+        condition: service_healthy
+      website:
+        condition: service_started
+      adminer:
+        condition: service_started
 
   adminer:
-    image: adminer
-    container_name: adminer
-    restart: always
-    build:
-      context: ./requirements/bonus/adminer
-      dockerfile: Dockerfile
-    volumes:
-      - html_data:/var/www/html
-    networks:
-      - inception
+    build: ./requirements/bonus/adminer
+    image: adminer:inception
+    restart: unless-stopped
+    networks: [frontend, backend]
 
   redis:
-    image: redis
-    container_name: redis
-    restart: always
-    build:
-      context: ./requirements/bonus/redis
-      dockerfile: Dockerfile
-    volumes:
-      - html_data:/var/www/html
-    networks:
-      - inception
+    build: ./requirements/bonus/redis
+    image: redis:inception
+    secrets: [redis_password]
+    restart: unless-stopped
+    networks: [backend]
 
   website:
-    image: website
-    container_name: website
-    restart: always
-    env_file: .env
-    build:
-      context: ./requirements/bonus/website
-      dockerfile: Dockerfile
-    volumes:
-      - html_data:/var/www/html
-    networks:
-      - inception
-
-  portainer:
-    image: portainer
-    container_name: portainer
-    restart: always
-    env_file: .env
-    build:
-      context: ./requirements/bonus/portainer
-      dockerfile: Dockerfile
-    ports:
-      - "9443:9443"
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-    networks:
-      - bonus
+    build: ./requirements/bonus/website
+    image: website:inception
+    restart: unless-stopped
+    networks: [frontend]
 
   ftp:
-    image: ftp
-    container_name: ftp
-    restart: always
-    env_file: .env
-    build:
-      context: ./requirements/bonus/ftp
-      dockerfile: Dockerfile
-    ports:
-      - "21:21"
-      - "20:20"
-      - "40000-40005:40000-40005"
-    volumes:
-      - html_data:/var/www/html
-    networks:
-      - bonus
-    depends_on:
-      - wordpress
+    build: ./requirements/bonus/ftp
+    image: ftp:inception
+    restart: unless-stopped
+    profiles: [transfer]
+    ports: ["127.0.0.1:2121:21", "127.0.0.1:40000-40005:40000-40005"]
+    volumes: [site:/var/www/html]
+    secrets: [ftp_password]
+
+  portainer:
+    build: ./requirements/bonus/portainer
+    image: portainer:inception
+    restart: unless-stopped
+    profiles: [management]
+    ports: ["127.0.0.1:9443:9443"]
+    volumes: [/var/run/docker.sock:/var/run/docker.sock, management:/data]
+    secrets: [management_password]
 
 networks:
-  inception:
-    driver: bridge
-    name: inception
-  bonus:
-    driver: bridge
-    name: bonus
+  frontend:
+  backend:
+    internal: true
 
 volumes:
-  mariadb_data:
-    name: DB
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: /home/ael-mouz/data/DB
-  html_data:
-    name: wordpress
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: /home/ael-mouz/data/root
+  database:
+  site:
+  certificates:
+  management:
+
+secrets:
+  redis_password:
+    file: ../secrets/redis_password
+  db_password:
+    file: ../secrets/db_password
+  owner_password:
+    file: ../secrets/owner_password
+  editor_password:
+    file: ../secrets/editor_password
+  ftp_password:
+    file: ../secrets/ftp_password
+  management_password:
+    file: ../secrets/management_password

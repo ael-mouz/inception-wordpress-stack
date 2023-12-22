@@ -1,17 +1,6 @@
-FROM debian:bullseye
-
-RUN apt update && apt upgrade -y
-
-RUN apt install -y vsftpd openssl
-
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends vsftpd openssl && rm -rf /var/lib/apt/lists/*
+COPY conf/vsftpd.conf /etc/vsftpd.conf
 RUN mkdir -p /var/run/vsftpd/empty
-
-COPY ./conf/vsftpd.conf /etc/vsftpd.conf
-
-COPY ./tools/setup_ftp.sh ./setup_ftp.sh
-
-RUN chmod +x ./setup_ftp.sh
-
-EXPOSE 21 20 40000-40005
-
-ENTRYPOINT ["./setup_ftp.sh"]
+COPY --chmod=755 tools/setup_ftp.sh /entrypoint
+ENTRYPOINT ["/entrypoint"]

@@ -1,17 +1,7 @@
-FROM debian:bullseye
-
-RUN apt update && apt upgrade -y
-
-RUN apt install -y curl tar apache2-utils
-
-RUN curl -sSL https://github.com/portainer/portainer/releases/download/2.19.4/portainer-2.19.4-linux-amd64.tar.gz -o /tmp/portainer.tar.gz
-
-RUN tar -xzf /tmp/portainer.tar.gz -C /var/lib/
-
-COPY ./tools/setup_portainer.sh ./setup_portainer.sh
-
-RUN chmod +x ./setup_portainer.sh
-
-EXPOSE 9009
-
-ENTRYPOINT [ "./setup_portainer.sh" ]
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates tar && rm -rf /var/lib/apt/lists/*
+ARG TARGETARCH
+RUN curl -fsSL https://github.com/portainer/portainer/releases/download/2.33.3/portainer-2.33.3-linux-${TARGETARCH}.tar.gz -o /tmp/app.tgz && tar -xzf /tmp/app.tgz -C /opt && rm /tmp/app.tgz
+WORKDIR /opt/portainer
+COPY --chmod=755 tools/setup_portainer.sh /entrypoint
+ENTRYPOINT ["/entrypoint"]

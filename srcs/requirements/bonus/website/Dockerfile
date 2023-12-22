@@ -1,19 +1,5 @@
-FROM debian:bullseye
-
-RUN apt update && apt upgrade -y
-
-RUN apt install -y php7.4
-
-COPY ./site/index.html /var/www/html/website/
-
-COPY ./site/style.css /var/www/html/website/
-
-COPY ./site/assets/* /var/www/html/website/assets/
-
-COPY ./tools/setup_website.sh ./setup_website.sh
-
-RUN chmod +x ./setup_website.sh
-
-EXPOSE 8000
-
-ENTRYPOINT [ "./setup_website.sh" ]
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends busybox && rm -rf /var/lib/apt/lists/*
+COPY site /site
+COPY --chmod=755 tools/setup_website.sh /entrypoint
+ENTRYPOINT ["/entrypoint"]

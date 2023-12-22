@@ -1,19 +1,8 @@
-#!/bin/bash
+#!/bin/sh
+set -eu
 
-export TERM=xterm-256color
-bold=$(tput bold)
-normal=$(tput sgr0)
-red=$(tput setaf 1)
-green=$(tput setaf 2)
-blue=$(tput setaf 4)
-magenta=$(tput setaf 5)
-
-print_default() {
-    echo "${bold}${blue}${1}${normal}"
-}
-print_color() {
-    echo "${bold}${green}${1}${normal}"
-}
-
-print_default "${magenta}Starting the Redis server...${normal}"
-redis-server --bind 0.0.0.0 --port 6379 --protected-mode no
+umask 077
+printf 'requirepass %s\n' "$(cat /run/secrets/redis_password)" > /run/cache.conf
+chown redis:redis /run/cache.conf
+exec setpriv --reuid=redis --regid=redis --init-groups redis-server /run/cache.conf \
+    --bind 0.0.0.0 --save "" --appendonly no --maxmemory 96mb --maxmemory-policy allkeys-lru

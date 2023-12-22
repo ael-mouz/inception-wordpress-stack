@@ -1,0 +1,21 @@
+name: Stack checks
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: make up
+      - run: make check
+      - name: Verify persistence after container replacement
+        run: |
+          docker compose -f srcs/docker-compose.yml exec -T wordpress wp --allow-root option update inception_probe retained
+          make re
+          docker compose -f srcs/docker-compose.yml exec -T wordpress wp --allow-root option get inception_probe | grep -x retained
+          make check
+      - if: always()
+        run: make down

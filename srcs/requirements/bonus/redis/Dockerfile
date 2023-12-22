@@ -1,13 +1,4 @@
-FROM debian:bullseye
-
-RUN apt update && apt upgrade -y
-
-RUN apt install -y redis-server
-
-COPY ./tools/setup_redis.sh ./setup_redis.sh
-
-RUN chmod +x ./setup_redis.sh
-
-EXPOSE 6379
-
-ENTRYPOINT ["./setup_redis.sh"]
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends redis-server && rm -rf /var/lib/apt/lists/*
+COPY --chmod=755 tools/setup_redis.sh /entrypoint
+ENTRYPOINT ["/entrypoint"]

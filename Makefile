@@ -1,77 +1,30 @@
-COLOR_BOLD := \033[1m
-COLOR_RESET := \033[0m
-COLOR_GREEN := \033[32m
+COMPOSE := docker compose -f srcs/docker-compose.yml
+ALL := $(COMPOSE) --profile '*'
 
-.PHONY: up down stop-containers remove-containers remove-images remove-volumes remove-network \
-		image-ls container-ls network-ls volume-ls volume-inspect fclean re prune
+.PHONY: up init check down clean re status logs transfer management
 
-up:
-	@reset
-	@mkdir -p /home/ael-mouz/data/DB /home/ael-mouz/data/root
-	@echo "$(COLOR_BOLD)Starting the project...$(COLOR_RESET)"
-	@-docker-compose -f srcs/docker-compose.yml --project-name inception up --build
+up: init
+	$(COMPOSE) up -d --build --wait --wait-timeout 300
 
-down:
-	@echo "$(COLOR_BOLD)Stopping and removing the project...$(COLOR_RESET)"
-	@-docker-compose -f srcs/docker-compose.yml --project-name inception down --rmi all --volumes --remove-orphans
-	@echo "$(COLOR_GREEN)Project has been stopped and removed.$(COLOR_RESET)"
+init:
+	sh init.sh
 
-stop-containers:
-	@echo "$(COLOR_BOLD)Stopping all containers...$(COLOR_RESET)"
-	@-docker stop $$(docker ps -qa)
-	@echo "$(COLOR_GREEN)All containers have been stopped.$(COLOR_RESET)"
+check: init
+	$(ALL) config -q
+	sh tests/smoke.sh
 
-remove-containers:
-	@echo "$(COLOR_BOLD)Removing all stopped containers...$(COLOR_RESET)"
-	@-docker rm -f $$(docker ps -qa)
-	@echo "$(COLOR_GREEN)All stopped containers have been removed.$(COLOR_RESET)"
+down clean:
+	$(ALL) down --remove-orphans
 
-remove-images:
-	@echo "$(COLOR_BOLD)Removing all Docker images...$(COLOR_RESET)"
-	@-docker rmi -f $$(docker images -qa)
-	@echo "$(COLOR_GREEN)All Docker images have been removed.$(COLOR_RESET)"
+re:
+	$(MAKE) down
+	$(MAKE) up
 
-remove-volumes:
-	@echo "$(COLOR_BOLD)Removing all Docker volumes...$(COLOR_RESET)"
-	@-docker volume rm $$(docker volume ls -q)
-	@echo "$(COLOR_GREEN)All Docker volumes have been removed.$(COLOR_RESET)"
+status:
+	$(ALL) ps
 
-remove-network:
-	@echo "$(COLOR_BOLD)Removing all Docker Network...$(COLOR_RESET)"
-	@-docker network rm $$(docker network ls --filter type=custom -q)
-	@echo "$(COLOR_GREEN)All Docker Network have been removed.$(COLOR_RESET)"
+logs:
+	$(ALL) logs -f --tail=50
 
-image-ls:
-	@echo "$(COLOR_BOLD)Listing Docker images...$(COLOR_RESET)"
-	@-docker image ls
-	@echo "$(COLOR_GREEN)Docker images listed.$(COLOR_RESET)"
-
-container-ls:
-	@echo "$(COLOR_BOLD)Listing Docker containers...$(COLOR_RESET)"
-	@-docker container ls -a
-	@echo "$(COLOR_GREEN)Docker containers listed.$(COLOR_RESET)"
-
-network-ls:
-	@echo "$(COLOR_BOLD)Listing Docker networks...$(COLOR_RESET)"
-	@-docker network ls
-	@echo "$(COLOR_GREEN)Docker networks listed.$(COLOR_RESET)"
-
-volume-ls:
-	@echo "$(COLOR_BOLD)Listing Docker volumes...$(COLOR_RESET)"
-	@-docker volume ls
-	@echo "$(COLOR_GREEN)Docker volumes listed.$(COLOR_RESET)"
-
-volume-inspect:
-	@echo "$(COLOR_BOLD)Inspecting Docker volumes...$(COLOR_RESET)"
-	@-docker volume ls --quiet | xargs -I {} docker volume inspect {}
-	@echo "$(COLOR_GREEN)Docker volumes inspected.$(COLOR_RESET)"
-
-clean: stop-containers remove-containers remove-images remove-volumes remove-network
-
-fclean: clean
-	@-sudo rm -rf /home/ael-mouz/data
-
-re: fclean up
-
-prune:
-	@-docker system prune --all --force --volumes
+transfer management: init
+	$(COMPOSE) --profile $@ up -d --build
